@@ -18,12 +18,67 @@
       --danger: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    /* Login képernyő */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+    .login-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .login-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .login-error {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* CRM felület */
+    .app-wrapper {
+      padding: 24px;
+    }
     .container { max-width: 1300px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 15px; }
     h1 { font-size: 1.5rem; color: #fff; font-weight: 700; }
-    .header-actions { display: flex; align-items: center; gap: 15px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .sheet-link { color: var(--primary); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+    .sheet-link:hover { text-decoration: underline; }
     .sync-status { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; }
     .sync-dot.loading { background: var(--warning); animation: pulse 1s infinite; }
@@ -51,14 +106,25 @@
     .btn-secondary { background: #334155; color: #fff; }
     .btn-secondary:hover { background: #475569; }
     .btn-danger { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-logout { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-logout:hover { background: #ef4444; color: #fff; }
     .btn-edit { background: #0284c7; color: #fff; padding: 6px 10px; font-size: 0.8rem; margin-right: 4px; }
+    .btn-edit:hover { background: #0369a1; }
 
     .controls-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .search-filter { display: flex; gap: 10px; flex-grow: 1; max-width: 600px; }
+    .search-filter { display: flex; gap: 10px; flex-grow: 1; max-width: 800px; flex-wrap: wrap; }
+    .search-filter input { min-width: 220px; flex: 2; }
+    .search-filter select { min-width: 170px; flex: 1; }
 
     .table-container { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
     th { background: #131d31; color: var(--text-muted); padding: 14px 16px; font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th.sortable { cursor: pointer; user-select: none; transition: color 0.15s, background-color 0.15s; }
+    th.sortable:hover { color: #fff; background: #1a2742; }
+    th.sortable.sorted { color: var(--primary); }
+    .sort-icon { display: inline-block; margin-left: 6px; font-size: 0.8rem; opacity: 0.6; }
+    th.sortable.sorted .sort-icon { opacity: 1; }
     td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     tr:hover { background: #263349; }
 
@@ -75,135 +141,253 @@
 </head>
 <body>
 
-  <div class="container">
-    <header>
-      <div>
-        <h1>Szálláshely Megkeresések CRM</h1>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Valós idejű szinkronizáció a Google Táblázattal</p>
+  <!-- ======================================================= -->
+  <!-- BEJELENTKEZÉSI FELÜLET -->
+  <!-- ======================================================= -->
+  <div id="login-container" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-icon">🔒</div>
+        <h2 class="login-title">Bejelentkezés</h2>
+        <p class="login-subtitle">Szálláshely Megkeresések CRM</p>
       </div>
-      <div class="header-actions">
-        <div class="sync-status">
-          <span class="sync-dot" id="sync-dot"></span>
-          <span id="sync-text">Szinkronizálva</span>
-        </div>
-        <button class="btn-secondary" onclick="fetchLeadsFromSheet()" style="padding: 6px 12px; font-size: 0.8rem;">🔄 Frissítés</button>
-        <a href="https://docs.google.com/spreadsheets/d/1h5yfYoDWGz7R_w7_Cw86pGQo2yWPmOCvkSMgRyVJ7LY/edit?usp=sharing" target="_blank" class="sheet-link">📊 Sheet megnyitása ↗</a>
-      </div>
-    </header>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-title">Összes megkeresés</div>
-        <div class="stat-value" id="stat-total">0</div>
+      <div id="login-error-msg" class="login-error">
+        <span>⚠️</span> <span id="login-error-text">Hibás felhasználónév vagy jelszó!</span>
       </div>
-      <div class="stat-card">
-        <div class="stat-title">Érdeklődik / Látványterv</div>
-        <div class="stat-value" style="color: var(--warning);" id="stat-interested">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">Megrendelve / Sikeres</div>
-        <div class="stat-value" style="color: var(--success);" id="stat-won">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-title">Nem aktuális / Elutasítva</div>
-        <div class="stat-value" style="color: var(--danger);" id="stat-rejected">0</div>
-      </div>
-    </div>
 
-    <div class="panel">
-      <div class="panel-title" id="form-title">Új szálláshely rögzítése</div>
-      <form id="lead-form">
-        <input type="hidden" id="edit-row-index">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Szállás neve *</label>
-            <input type="text" id="name" required placeholder="pl. Minta Panzió">
-          </div>
-          <div class="form-group">
-            <label>Weboldal / Link</label>
-            <input type="text" id="website" placeholder="https://...">
-          </div>
-          <div class="form-group">
-            <label>Email cím</label>
-            <input type="email" id="email" placeholder="info@szallas.hu">
-          </div>
-          <div class="form-group">
-            <label>Kapcsolattartó neve</label>
-            <input type="text" id="contact" placeholder="pl. Kovács János">
-          </div>
-          <div class="form-group">
-            <label>Dátum</label>
-            <input type="date" id="date">
-          </div>
-          <div class="form-group">
-            <label>Megkeresés módja</label>
-            <select id="channel">
-              <option value="Email">Email</option>
-              <option value="Telefon">Telefon</option>
-              <option value="Egyéb / Személyes">Egyéb / Személyes</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Válasz / Státusz</label>
-            <select id="status">
-              <option value="Függőben (válaszra vár)">Függőben (válaszra vár)</option>
-              <option value="Érdeklődik (látványterv/ajánlat)">Érdeklődik (látványterv/ajánlat)</option>
-              <option value="Megrendelve / Megállapodva">Megrendelve / Megállapodva</option>
-              <option value="Nem aktuális / Elutasítva">Nem aktuális / Elutasítva</option>
-            </select>
-          </div>
-          <div class="form-group full-width">
-            <label>Megjegyzés / Következő lépés</label>
-            <textarea id="notes" rows="2" placeholder="pl. Kedden visszahívni a részletekkel..."></textarea>
-          </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="login-username">Felhasználónév</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Felhasználónév">
         </div>
-        <div class="btn-row">
-          <button type="button" id="btn-cancel" class="btn-secondary" style="display:none;" onclick="resetForm()">Mégse</button>
-          <button type="submit" class="btn-primary" id="btn-submit">Mentés a Google Sheetbe</button>
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="login-password">Jelszó</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Jelszó">
         </div>
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px;">Belépés</button>
       </form>
     </div>
+  </div>
 
-    <div class="controls-row">
-      <div class="search-filter">
-        <input type="text" id="search-input" placeholder="🔍 Keresés névre, emailre, megjegyzésre..." oninput="renderTable()">
-        <select id="filter-status" onchange="renderTable()">
-          <option value="ALL">Minden státusz</option>
-          <option value="Függőben (válaszra vár)">Függőben</option>
-          <option value="Érdeklődik (látványterv/ajánlat)">Érdeklődik</option>
-          <option value="Megrendelve / Megállapodva">Megrendelve</option>
-          <option value="Nem aktuális / Elutasítva">Elutasítva</option>
-        </select>
+  <!-- ======================================================= -->
+  <!-- CRM RENDSZER FELÜLET (Csak bejelentkezve látható) -->
+  <!-- ======================================================= -->
+  <div id="app-container" class="app-wrapper" style="display: none;">
+    <div class="container">
+      <header>
+        <div>
+          <h1>Szálláshely Megkeresések CRM</h1>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">Valós idejű szinkronizáció a Google Táblázattal</p>
+        </div>
+        <div class="header-actions">
+          <div class="sync-status">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-text">Szinkronizálva</span>
+          </div>
+          <button class="btn-secondary" onclick="fetchLeadsFromSheet()" style="padding: 6px 12px; font-size: 0.8rem;">🔄 Frissítés</button>
+          <a href="https://docs.google.com/spreadsheets/d/1h5yfYoDWGz7R_w7_Cw86pGQo2yWPmOCvkSMgRyVJ7LY/edit?usp=sharing" target="_blank" class="sheet-link">📊 Sheet megnyitása ↗</a>
+          <button class="btn-logout" onclick="logout()" style="padding: 6px 12px; font-size: 0.8rem;">🚪 Kilépés</button>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">Összes megkeresés</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Érdeklődik / Látványterv</div>
+          <div class="stat-value" style="color: var(--warning);" id="stat-interested">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Megrendelve / Sikeres</div>
+          <div class="stat-value" style="color: var(--success);" id="stat-won">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Nem aktuális / Elutasítva</div>
+          <div class="stat-value" style="color: var(--danger);" id="stat-rejected">0</div>
+        </div>
       </div>
-    </div>
 
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Szállás neve</th>
-            <th>Kapcsolattartó & Elérhetőségek</th>
-            <th>Dátum</th>
-            <th>Mód</th>
-            <th>Státusz</th>
-            <th>Megjegyzés</th>
-            <th style="text-align: right;">Műveletek</th>
-          </tr>
-        </thead>
-        <tbody id="lead-table-body">
-        </tbody>
-      </table>
+      <div class="panel">
+        <div class="panel-title" id="form-title">Új szálláshely rögzítése</div>
+        <form id="lead-form">
+          <input type="hidden" id="edit-row-index">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Szállás neve *</label>
+              <input type="text" id="name" required placeholder="pl. Minta Panzió">
+            </div>
+            <div class="form-group">
+              <label>Weboldal / Link</label>
+              <input type="text" id="website" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label>Email cím</label>
+              <input type="email" id="email" placeholder="info@szallas.hu">
+            </div>
+            <div class="form-group">
+              <label>Kapcsolattartó neve</label>
+              <input type="text" id="contact" placeholder="pl. Kovács János">
+            </div>
+            <div class="form-group">
+              <label>Dátum</label>
+              <input type="date" id="date">
+            </div>
+            <div class="form-group">
+              <label>Megkeresés módja</label>
+              <select id="channel">
+                <option value="Email">Email</option>
+                <option value="Telefon">Telefon</option>
+                <option value="Egyéb / Személyes">Egyéb / Személyes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Válasz / Státusz</label>
+              <select id="status">
+                <option value="Függőben (válaszra vár)">Függőben (válaszra vár)</option>
+                <option value="Érdeklődik (látványterv/ajánlat)">Érdeklődik (látványterv/ajánlat)</option>
+                <option value="Megrendelve / Megállapodva">Megrendelve / Megállapodva</option>
+                <option value="Nem aktuális / Elutasítva">Nem aktuális / Elutasítva</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label>Megjegyzés / Következő lépés</label>
+              <textarea id="notes" rows="2" placeholder="pl. Kedden visszahívni a részletekkel..."></textarea>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-cancel" class="btn-secondary" style="display:none;" onclick="resetForm()">Mégse</button>
+            <button type="submit" class="btn-primary" id="btn-submit">Mentés a Google Sheetbe</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="controls-row">
+        <div class="search-filter">
+          <input type="text" id="search-input" placeholder="🔍 Keresés névre, emailre, megjegyzésre..." oninput="renderTable()">
+          <select id="filter-status" onchange="renderTable()">
+            <option value="ALL">Minden státusz</option>
+            <option value="Függőben (válaszra vár)">Függőben</option>
+            <option value="Érdeklődik (látványterv/ajánlat)">Érdeklődik</option>
+            <option value="Megrendelve / Megállapodva">Megrendelve</option>
+            <option value="Nem aktuális / Elutasítva">Elutasítva</option>
+          </select>
+          <select id="sort-select" onchange="handleSortSelectChange()">
+            <option value="date-desc">Rendezés: Dátum (Legújabb)</option>
+            <option value="date-asc">Rendezés: Dátum (Legrégebbi)</option>
+            <option value="name-asc">Rendezés: Név (A → Z)</option>
+            <option value="name-desc">Rendezés: Név (Z → A)</option>
+            <option value="status-asc">Rendezés: Státusz (A → Z)</option>
+            <option value="status-desc">Rendezés: Státusz (Z → A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable" id="th-name" onclick="handleSortClick('name')" title="Kattints a név szerinti rendezéshez">
+                Szállás neve <span id="sort-icon-name" class="sort-icon">↕</span>
+              </th>
+              <th>Kapcsolattartó & Elérhetőségek</th>
+              <th class="sortable" id="th-date" onclick="handleSortClick('date')" title="Kattints a dátum szerinti rendezéshez">
+                Dátum <span id="sort-icon-date" class="sort-icon">↕</span>
+              </th>
+              <th>Mód</th>
+              <th class="sortable" id="th-status" onclick="handleSortClick('status')" title="Kattints a státusz szerinti rendezéshez">
+                Státusz <span id="sort-icon-status" class="sort-icon">↕</span>
+              </th>
+              <th>Megjegyzés</th>
+              <th style="text-align: right;">Műveletek</th>
+            </tr>
+          </thead>
+          <tbody id="lead-table-body">
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
-    // ILLESD BE IDE AZ APPS SCRIPT WEBAPP URL-T:
+    // =========================================================================
+    // 🔑 BEJELENTKEZÉSI ADATOK (Itt tudod tetszőlegesen módosítani a belépést):
+    // =========================================================================
+    const AUTH_CONFIG = {
+      username: "admin",      // Felhasználónév
+      password: "crmpassword" // Jelszó
+    };
+
+    // Session tárolási kulcs a böngészőben (localStorage)
+    const AUTH_STORAGE_KEY = 'crm_logged_in_user';
+
+    // APPS SCRIPT WEBAPP URL:
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhDeitpKXmxe2da2cmKULmfsFyFRb9BweRG9AFfQ6nqJrK55y3905rANqV6NYy5laZDA/exec";
 
     let leads = [];
 
+    // Alapértelmezett rendezés: Legfrissebb dátum elöl
+    let currentSort = {
+      field: 'date',
+      direction: 'desc' // 'asc' vagy 'desc'
+    };
+
+    // Dátum alapértelmezett beállítása a mai napra
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
+    // =========================================================================
+    // HITELTESÍTÉS ÉS MUNKAMENET-KEZELÉS
+    // =========================================================================
+    function checkAuth() {
+      const isLoggedIn = localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+      const loginContainer = document.getElementById('login-container');
+      const appContainer = document.getElementById('app-container');
+
+      if (isLoggedIn) {
+        loginContainer.style.display = 'none';
+        appContainer.style.display = 'block';
+        if (leads.length === 0) {
+          fetchLeadsFromSheet();
+        }
+      } else {
+        loginContainer.style.display = 'flex';
+        appContainer.style.display = 'none';
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-error-msg').style.display = 'none';
+      }
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const enteredUser = document.getElementById('login-username').value.trim();
+      const enteredPass = document.getElementById('login-password').value;
+      const errorMsg = document.getElementById('login-error-msg');
+
+      if (enteredUser === AUTH_CONFIG.username && enteredPass === AUTH_CONFIG.password) {
+        localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        errorMsg.style.display = 'none';
+        checkAuth();
+      } else {
+        errorMsg.style.display = 'flex';
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-password').focus();
+      }
+    }
+
+    function logout() {
+      if (confirm('Biztosan ki szeretnél lépni?')) {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        leads = [];
+        checkAuth();
+      }
+    }
+
+    // =========================================================================
+    // GOOGLE SHEETS SZINKRON ÉS ADATKEZELÉS
+    // =========================================================================
     function setSyncStatus(isSyncing, text) {
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-text');
@@ -217,8 +401,8 @@
     }
 
     async function fetchLeadsFromSheet() {
-      if (SCRIPT_URL === "IDE_MASOLD_BE_A_GOOGLE_SCRIPT_URLT") {
-        alert("Kérlek előbb add meg a SCRIPT_URL változóban a Google Apps Script Web App linkjét!");
+      if (!SCRIPT_URL || SCRIPT_URL.includes("IDE_MASOLD_BE")) {
+        alert("Kérlek add meg a SCRIPT_URL változóban a Google Apps Script Web App linkjét!");
         return;
       }
 
@@ -250,13 +434,88 @@
       return `<span class="badge status-pending">${status || 'Függőben'}</span>`;
     }
 
+    // =========================================================================
+    // RENDEZÉSI FUNKCIÓK (Szállás neve, Dátum, Státusz)
+    // =========================================================================
+    function handleSortClick(field) {
+      if (currentSort.field === field) {
+        // Ha ugyanarra az oszlopra kattint, váltás: asc <-> desc
+        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSort.field = field;
+        // Dátumnál alapértelmezetten a legújabb legyen elöl (desc), névnél/státusznál asc (A-Z)
+        currentSort.direction = field === 'date' ? 'desc' : 'asc';
+      }
+      syncSortSelect();
+      renderTable();
+    }
+
+    function handleSortSelectChange() {
+      const val = document.getElementById('sort-select').value;
+      const [field, direction] = val.split('-');
+      currentSort.field = field;
+      currentSort.direction = direction;
+      renderTable();
+    }
+
+    function syncSortSelect() {
+      const select = document.getElementById('sort-select');
+      const val = `${currentSort.field}-${currentSort.direction}`;
+      select.value = val;
+    }
+
+    function updateSortHeaderIcons() {
+      const sortableHeaders = ['name', 'date', 'status'];
+      sortableHeaders.forEach(field => {
+        const th = document.getElementById(`th-${field}`);
+        const icon = document.getElementById(`sort-icon-${field}`);
+        if (!th || !icon) return;
+
+        if (currentSort.field === field) {
+          th.classList.add('sorted');
+          icon.innerText = currentSort.direction === 'asc' ? '▲' : '▼';
+        } else {
+          th.classList.remove('sorted');
+          icon.innerText = '↕';
+        }
+      });
+    }
+
+    function sortLeads(leadsArray) {
+      return [...leadsArray].sort((a, b) => {
+        let valA = a[currentSort.field];
+        let valB = b[currentSort.field];
+
+        if (currentSort.field === 'date') {
+          // Ha üres valamelyik dátum, kerüljön a lista végére
+          if (!valA && !valB) return 0;
+          if (!valA) return 1;
+          if (!valB) return -1;
+          const cmp = valA.localeCompare(valB);
+          return currentSort.direction === 'asc' ? cmp : -cmp;
+        }
+
+        valA = (valA || '').toString();
+        valB = (valB || '').toString();
+        const cmp = valA.localeCompare(valB, 'hu', { sensitivity: 'base' });
+        return currentSort.direction === 'asc' ? cmp : -cmp;
+      });
+    }
+
+    // =========================================================================
+    // TÁBLÁZAT KIRAJZOLÁSA
+    // =========================================================================
     function renderTable() {
+      updateSortHeaderIcons();
+      syncSortSelect();
+
       const tbody = document.getElementById('lead-table-body');
       const search = document.getElementById('search-input').value.toLowerCase();
       const statusFilter = document.getElementById('filter-status').value;
 
       tbody.innerHTML = '';
 
+      // Szűrés
       const filtered = leads.filter(item => {
         const matchesSearch = (item.name || '').toLowerCase().includes(search) ||
                               (item.contact || '').toLowerCase().includes(search) ||
@@ -271,11 +530,14 @@
         return;
       }
 
-      filtered.forEach(lead => {
+      // Rendezés alkalmazása
+      const sorted = sortLeads(filtered);
+
+      sorted.forEach(lead => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>
-            <strong>${lead.name}</strong>
+            <strong>${lead.name || '-'}</strong>
             <div class="action-links" style="margin-top: 4px;">
               ${lead.website ? `<a href="${lead.website.startsWith('http') ? lead.website : 'https://' + lead.website}" target="_blank">🌐 Weboldal</a>` : ''}
             </div>
@@ -299,6 +561,9 @@
       });
     }
 
+    // =========================================================================
+    // ŰRLAP ÉS MŰVELETEK (Létrehozás / Módosítás / Törlés)
+    // =========================================================================
     document.getElementById('lead-form').addEventListener('submit', async function(e) {
       e.preventDefault();
       const rowIndex = document.getElementById('edit-row-index').value;
@@ -391,8 +656,11 @@
       document.getElementById('btn-cancel').style.display = 'none';
     }
 
-    // Automatikus betöltés indításkor
-    fetchLeadsFromSheet();
+    // =========================================================================
+    // INDÍTÁS
+    // =========================================================================
+    // Ellenőrizzük a bejelentkezési állapotot betöltéskor
+    checkAuth();
   </script>
 </body>
 </html>
